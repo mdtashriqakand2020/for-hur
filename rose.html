@@ -1,0 +1,1020 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Blooming Rose — For Hur</title>
+
+  <!-- Fallback elegant serif if Embolism Spark isn't installed yet -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@1,500;1,600&display=swap" rel="stylesheet" />
+
+  <style>
+    /* Loads Embolism Spark from your OS fonts OR from the same folder as rose.html */
+    @font-face {
+      font-family: "Embolism Spark";
+      src:
+        local("Embolism Spark"),
+        local("EmbolismSpark"),
+        local("Embolism Spark Regular"),
+        url("./Embolism Spark.ttf") format("truetype"),
+        url("./EmbolismSpark.ttf") format("truetype"),
+        url("./Embolism Spark.otf") format("opentype"),
+        url("./EmbolismSpark.otf") format("opentype");
+      font-display: swap;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #020102;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      color: #f8dce4;
+      user-select: none;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    /* Subtle hover zone at bottom for controls */
+    .controls-zone {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 92px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      padding-bottom: 20px;
+      z-index: 20;
+      pointer-events: none;
+    }
+
+    .pill {
+      pointer-events: auto;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 10px 18px;
+      border-radius: 999px;
+      background: rgba(16, 7, 11, 0.76);
+      border: 1px solid rgba(255, 175, 198, 0.22);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      box-shadow: 0 10px 35px rgba(0, 0, 0, 0.7);
+      opacity: 0.22;
+      transition: opacity 0.35s ease, transform 0.35s ease;
+      transform: translateY(4px);
+    }
+
+    .controls-zone:hover .pill,
+    .pill:focus-within {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .pill button {
+      background: rgba(255, 158, 185, 0.12);
+      color: #ffd9e4;
+      border: 1px solid rgba(255, 158, 185, 0.28);
+      border-radius: 999px;
+      padding: 6px 13px;
+      font-size: 12px;
+      letter-spacing: 0.03em;
+      cursor: pointer;
+      transition: background 0.2s ease, border-color 0.2s ease;
+    }
+
+    .pill button:hover {
+      background: rgba(255, 158, 185, 0.26);
+      border-color: rgba(255, 185, 205, 0.55);
+    }
+
+    .pill button.active {
+      background: rgba(235, 95, 138, 0.38);
+      border-color: rgba(255, 175, 198, 0.65);
+    }
+
+    .slider-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      color: rgba(255, 217, 228, 0.85);
+    }
+
+    .slider-wrap input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 110px;
+      height: 4px;
+      border-radius: 999px;
+      background: rgba(255, 180, 202, 0.22);
+      outline: none;
+      cursor: pointer;
+    }
+
+    .slider-wrap input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: #ff9eb8;
+      box-shadow: 0 0 10px rgba(255, 158, 184, 0.8);
+    }
+
+    /* Custom Words Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.74);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 50;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      width: min(460px, 92vw);
+      background: #12080c;
+      border: 1px solid rgba(255, 175, 198, 0.25);
+      border-radius: 18px;
+      padding: 22px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.85);
+    }
+
+    .modal h2 {
+      font-size: 16px;
+      font-weight: 600;
+      margin-bottom: 12px;
+      color: #ffe2eb;
+    }
+
+    .modal label {
+      display: block;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: rgba(255, 190, 210, 0.78);
+      margin-bottom: 6px;
+      margin-top: 10px;
+    }
+
+    .modal textarea {
+      width: 100%;
+      height: 82px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 175, 198, 0.22);
+      border-radius: 10px;
+      padding: 9px 12px;
+      color: #fff0f4;
+      font-size: 13px;
+      line-height: 1.45;
+      resize: vertical;
+      outline: none;
+    }
+
+    .modal textarea:focus {
+      border-color: rgba(255, 158, 184, 0.6);
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    .modal-actions button {
+      padding: 7px 15px;
+      border-radius: 999px;
+      font-size: 12px;
+      cursor: pointer;
+      border: 1px solid rgba(255, 175, 198, 0.28);
+      background: transparent;
+      color: #ffd9e4;
+    }
+
+    .modal-actions button.primary {
+      background: #d94c7a;
+      border-color: #ff8fb3;
+      color: #fff;
+      font-weight: 500;
+    }
+  </style>
+
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+        "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div class="controls-zone">
+    <div class="pill">
+      <button id="replayBtn">Replay</button>
+      <div class="slider-wrap">
+        <span>Bloom</span>
+        <input id="bloomSlider" type="range" min="0" max="100" value="0" />
+      </div>
+      <button id="autoCamBtn" class="active">Auto-Cam</button>
+    
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="wordsModal">
+    <div class="modal">
+      <h2>Floating Words</h2>
+      <label for="highWordsInput">Most Visible (comma separated)</label>
+      <textarea id="highWordsInput"></textarea>
+      <label for="lowWordsInput">Least Visible (comma separated)</label>
+      <textarea id="lowWordsInput"></textarea>
+      <div class="modal-actions">
+        <button id="cancelWords">Cancel</button>
+        <button id="applyWords" class="primary">Apply & Replay</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+    // =========================================================
+    // 1. WEIGHTED PERSONALIZED WORDS
+    // =========================================================
+    let HIGH_WORDS = [
+      "Sunshine", "Moonpie", "Gorgeous", "Cat Mom", "Baby Girl",
+      "My Man", "My Girl", "Babe", "Nerd", "Saudi Baddie",
+      "Habibti", "Rapunzel", "Boo"
+    ];
+
+    let LOW_WORDS = [
+      "Talented", "Crocheter", "Hur", "Cubone",
+      "Coffee Brownie", "Cutie Pie"
+    ];
+
+    // =========================================================
+    // 2. SCENE, CAMERA, RENDERER
+    // =========================================================
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x020102);
+
+    const camera = new THREE.PerspectiveCamera(
+      40,
+      window.innerWidth / window.innerHeight,
+      0.1,
+      120
+    );
+    camera.position.set(0, 2.3, 12.2);
+
+    const renderer = new THREE.WebGLRenderer({
+      antialias: true,
+      powerPreference: 'high-performance'
+    });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    document.body.appendChild(renderer.domElement);
+
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.05;
+    controls.target.set(0, 1.4, 0);
+    controls.minDistance = 4.2;
+    controls.maxDistance = 26;
+
+    let autoCam = true;
+    let manualBloom = false;
+    controls.addEventListener('start', () => {
+      autoCam = false;
+      document.getElementById('autoCamBtn').classList.remove('active');
+    });
+
+    // =========================================================
+    // 3. HIGH-CLARITY SCULPTURAL ROSE GENERATOR
+    // =========================================================
+    const FLOOR_Y = -2.65;
+    const ROSE_CENTER_Y = 2.08;
+    const GOLDEN_ANGLE = Math.PI * (3 - Math.sqrt(5)); // 137.508 deg
+
+    function buildRoseParticles() {
+      const positions = [];
+      const startPositions = [];
+      const colors = [];
+      const sizes = [];
+      // aMeta: x = partType (0=petal, 1=foliage), y = layerNorm, z = petalAngle, w = uHeight
+      const meta = [];
+
+      function addPoint(x, y, z, r, g, b, size, type, layerNorm, angle, uHeight) {
+        positions.push(x, y, z);
+
+        // Clean horizontal streaming origin
+        const side = Math.random() < 0.5 ? -1 : 1;
+        const spreadX = side * (9.5 + Math.random() * 14.5);
+        const spreadY = y + (Math.random() - 0.5) * 4.2;
+        const spreadZ = z + (Math.random() - 0.5) * 8.5;
+        startPositions.push(spreadX, spreadY, spreadZ);
+
+        colors.push(r, g, b);
+        sizes.push(size);
+        meta.push(type, layerNorm, angle, uHeight);
+      }
+
+      // ---- A. 58 LAYERED PHYLLOTAXIS PETALS ----
+      const numPetals = 58;
+      const coreDark  = new THREE.Color('#1f020a'); // Deep velvet shadow
+      const midVelvet = new THREE.Color('#9e214a'); // Rich ruby-rose body
+      const blushPink = new THREE.Color('#ee7fa2'); // Soft rose upper petal
+      const pearlRim  = new THREE.Color('#ffe1ea'); // Razor-sharp luminous rim
+      const tmpColor  = new THREE.Color();
+
+      for (let p = 0; p < numPetals; p++) {
+        const layerNorm = p / (numPetals - 1); // 0 = tightest center spiral, 1 = outermost petal
+        const angle = p * GOLDEN_ANGLE;
+
+        // Inner petals are taller & tighter; outer petals are broader & lush
+        const petalHeight  = 1.38 + Math.pow(layerNorm, 0.9) * 1.18;
+        const petalWidth   = 0.52 + Math.pow(layerNorm, 0.78) * 1.58;
+        const radialOffset = 0.05 + Math.pow(layerNorm, 1.25) * 0.66;
+        const yOffset      = ROSE_CENTER_Y - Math.pow(layerNorm, 1.1) * 0.34;
+
+        // Structured count: dense contour rim + silk veins + velvet interior
+        const count = Math.floor(780 + layerNorm * 460);
+
+        for (let i = 0; i < count; i++) {
+          let u, v;
+          let isRim = false;
+          const mode = Math.random();
+
+          if (mode < 0.42) {
+            // 1. SHARP LUMINOUS CONTOUR RIM (defines every petal's exact silhouette)
+            isRim = true;
+            if (Math.random() < 0.68) {
+              // Top curved edge
+              u = 0.91 + Math.pow(Math.random(), 0.35) * 0.09;
+              v = (Math.random() * 2 - 1);
+            } else {
+              // Left & right side edges
+              u = 0.14 + Math.random() * 0.86;
+              const edgeSide = Math.random() < 0.5 ? -1 : 1;
+              v = edgeSide * (0.92 + Math.random() * 0.08);
+            }
+          } else if (mode < 0.72) {
+            // 2. SILK RADIAL VEINS (gives unmistakable 3D surface curvature)
+            const veinIdx = Math.floor(Math.random() * 13) - 6; // 13 crisp veins
+            u = Math.pow(Math.random(), 0.72);
+            v = (veinIdx / 6.2) + (Math.random() - 0.5) * 0.032;
+            v = Math.max(-0.98, Math.min(0.98, v));
+          } else {
+            // 3. VELVET PETAL BODY
+            u = Math.pow(Math.random(), 0.68);
+            v = (Math.random() * 2 - 1) * 0.95;
+          }
+
+          // Classic rose petal profile: narrow base, full rounded heart-like upper lobe
+          const widthProfile = Math.sin(Math.pow(u, 0.66) * Math.PI * 0.93);
+          const halfW = petalWidth * widthProfile;
+
+          // Subtle organic top-center dip & natural wave along the margin
+          const heartDip = -Math.exp(-v * v * 12.0) * 0.045 * Math.pow(u, 2.5) * layerNorm;
+          const ruffle   = Math.sin(v * Math.PI * 3.0 + p * 1.4) * 0.038 * Math.pow(u, 1.8) * (0.3 + 0.7 * layerNorm);
+
+          const localX = v * halfW;
+          const localY = u * petalHeight + heartDip + ruffle;
+
+          // Deep 3D cupping (wraps cleanly around the inner core)
+          const cupCurve = (1.0 - v * v) * (0.24 + layerNorm * 0.36) * Math.sin(u * Math.PI * 0.95);
+          // Slight inward tuck at the bud tip before bloom
+          const budTuck  = Math.pow(u, 2.4) * (0.16 - layerNorm * 0.06);
+          const localZ   = radialOffset + cupCurve - budTuck;
+
+          // Rotate into golden-angle spiral
+          const cosA = Math.cos(angle);
+          const sinA = Math.sin(angle);
+          const x = localX * cosA + localZ * sinA;
+          const z = -localX * sinA + localZ * cosA;
+          const y = yOffset + localY;
+
+          // High-contrast botanical shading for razor-sharp layer separation
+          if (u < 0.38) {
+            tmpColor.copy(coreDark).lerp(midVelvet, u / 0.38);
+          } else if (u < 0.82) {
+            tmpColor.copy(midVelvet).lerp(blushPink, (u - 0.38) / 0.44);
+          } else {
+            tmpColor.copy(blushPink).lerp(pearlRim, (u - 0.82) / 0.18);
+          }
+
+          if (isRim) {
+            tmpColor.lerp(pearlRim, 0.72);
+          } else {
+            // Subtle darker valley in the center cup so rims pop dramatically
+            const valleyShade = 0.72 + 0.28 * Math.abs(v);
+            tmpColor.multiplyScalar(valleyShade * (0.76 + layerNorm * 0.24));
+          }
+
+          const ptSize = isRim
+            ? (1.55 + Math.random() * 0.85)
+            : (1.05 + Math.random() * 0.75);
+
+          addPoint(
+            x, y, z,
+            Math.min(1, tmpColor.r),
+            Math.min(1, tmpColor.g),
+            Math.min(1, tmpColor.b),
+            ptSize,
+            0.0,
+            layerNorm,
+            angle,
+            u
+          );
+        }
+      }
+
+      // ---- B. 5 POINTED EMERALD SEPALS ----
+      const sepalDark  = new THREE.Color('#0d2617');
+      const sepalLight = new THREE.Color('#3b8c58');
+      for (let s = 0; s < 5; s++) {
+        const sAngle = (s / 5) * Math.PI * 2 + 0.25;
+        for (let i = 0; i < 280; i++) {
+          const u = Math.random();
+          const v = (Math.random() * 2 - 1) * Math.pow(1.0 - u, 0.85) * 0.26;
+          const rad = 0.18 + u * 1.05;
+          const y = ROSE_CENTER_Y - 0.36 - Math.pow(u, 1.8) * 0.48;
+          const x = Math.cos(sAngle) * rad - Math.sin(sAngle) * v;
+          const z = Math.sin(sAngle) * rad + Math.cos(sAngle) * v;
+
+          tmpColor.copy(sepalDark).lerp(sepalLight, u);
+          addPoint(x, y, z, tmpColor.r, tmpColor.g, tmpColor.b, 1.35, 1.0, 0.0, sAngle, u);
+        }
+      }
+
+      // ---- C. GRACEFUL S-CURVE STEM + SUBTLE THORNS ----
+      const stemDark = new THREE.Color('#0a2013');
+      const stemMid  = new THREE.Color('#28643e');
+      const stemTopY = ROSE_CENTER_Y - 0.30;
+      const stemBotY = -2.35;
+
+      function stemPos(t) {
+        return {
+          x: Math.sin(t * Math.PI * 1.15) * 0.22,
+          y: THREE.MathUtils.lerp(stemTopY, stemBotY, t),
+          z: Math.cos(t * Math.PI * 0.85) * 0.10 - 0.06
+        };
+      }
+
+      for (let i = 0; i < 4600; i++) {
+        const t = Math.random();
+        const c = stemPos(t);
+        const radius = (0.105 - t * 0.022) * (0.72 + Math.random() * 0.28);
+        const theta = Math.random() * Math.PI * 2;
+
+        const x = c.x + Math.cos(theta) * radius;
+        const z = c.z + Math.sin(theta) * radius;
+
+        const highlight = 0.45 + 0.55 * Math.cos(theta - 0.9);
+        tmpColor.copy(stemDark).lerp(stemMid, highlight * (1.0 - t * 0.3));
+        addPoint(x, c.y, z, tmpColor.r, tmpColor.g, tmpColor.b, 1.35, 1.0, 0.0, 0.0, 0.0);
+      }
+
+      // 4 crisp thorns
+      const thornTs = [0.24, 0.46, 0.68, 0.84];
+      thornTs.forEach((tt, idx) => {
+        const c = stemPos(tt);
+        const thAngle = idx * 2.3 + 0.6;
+        for (let i = 0; i < 65; i++) {
+          const u = Math.random();
+          const rad = 0.09 + u * 0.19;
+          const droop = -u * u * 0.11;
+          const spread = (1 - u) * 0.035 * (Math.random() - 0.5);
+          const x = c.x + Math.cos(thAngle) * rad + spread;
+          const y = c.y + droop + (1 - u) * 0.03 * (Math.random() - 0.5);
+          const z = c.z + Math.sin(thAngle) * rad + spread;
+          addPoint(x, y, z, 0.32, 0.18, 0.20, 1.2, 1.0, 0.0, 0.0, 0.0);
+        }
+      });
+
+      // ---- D. COMPOUND SERRATED ROSE LEAVES (WITH MIDRIBS & VEINS) ----
+      const leafBase = new THREE.Color('#0c2617');
+      const leafTip  = new THREE.Color('#3f915b');
+
+      function addLeaflet(origin, yaw, pitch, length, width, count) {
+        const cosY = Math.cos(yaw);
+        const sinY = Math.sin(yaw);
+        for (let i = 0; i < count; i++) {
+          const mode = Math.random();
+          let u, v, isEdge = false;
+          if (mode < 0.38) {
+            isEdge = true;
+            u = Math.pow(Math.random(), 0.72);
+            v = (Math.random() < 0.5 ? -1 : 1) * (0.90 + Math.random() * 0.10);
+          } else if (mode < 0.54) {
+            // Crisp central midrib
+            u = Math.random();
+            v = (Math.random() - 0.5) * 0.06;
+          } else {
+            u = Math.pow(Math.random(), 0.75);
+            v = (Math.random() * 2 - 1) * 0.9;
+          }
+
+          const serration = 1.0 + 0.09 * Math.sin(u * 28.0);
+          const w = Math.sin(Math.pow(u, 0.72) * Math.PI) * width * serration;
+
+          const lx = u * length;
+          const lz = v * w;
+          const ly = Math.sin(u * Math.PI) * 0.16 - Math.pow(u, 2.0) * 0.30 + Math.abs(v) * 0.05;
+
+          const rx = lx * cosY - lz * sinY;
+          const rz = lx * sinY + lz * cosY;
+
+          const x = origin.x + rx;
+          const y = origin.y + ly + u * pitch;
+          const z = origin.z + rz;
+
+          tmpColor.copy(leafBase).lerp(leafTip, u * 0.85 + (isEdge ? 0.22 : 0.0));
+          addPoint(x, y, z, tmpColor.r, tmpColor.g, tmpColor.b, isEdge ? 1.45 : 1.15, 1.0, 0.0, 0.0, 0.0);
+        }
+      }
+
+      // Right leaf cluster (3 leaflets)
+      const rAttach = stemPos(0.35);
+      addLeaflet(rAttach,  0.30, -0.18, 1.65, 0.52, 1600);
+      addLeaflet({ x: rAttach.x + 0.35, y: rAttach.y - 0.05, z: rAttach.z + 0.12 },  0.95, -0.25, 0.95, 0.34, 650);
+      addLeaflet({ x: rAttach.x + 0.35, y: rAttach.y - 0.05, z: rAttach.z - 0.10 }, -0.40, -0.22, 0.95, 0.34, 650);
+
+      // Left leaf cluster (3 leaflets)
+      const lAttach = stemPos(0.60);
+      addLeaflet(lAttach, Math.PI - 0.42, -0.24, 1.50, 0.48, 1500);
+      addLeaflet({ x: lAttach.x - 0.32, y: lAttach.y - 0.06, z: lAttach.z + 0.12 }, Math.PI - 1.05, -0.28, 0.88, 0.31, 600);
+      addLeaflet({ x: lAttach.x - 0.32, y: lAttach.y - 0.06, z: lAttach.z - 0.10 }, Math.PI + 0.32, -0.25, 0.88, 0.31, 600);
+
+      const geometry = new THREE.BufferGeometry();
+      geometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+      geometry.setAttribute('aStartPos', new THREE.Float32BufferAttribute(startPositions, 3));
+      geometry.setAttribute('aColor', new THREE.Float32BufferAttribute(colors, 3));
+      geometry.setAttribute('aSize', new THREE.Float32BufferAttribute(sizes, 1));
+      geometry.setAttribute('aMeta', new THREE.Float32BufferAttribute(meta, 4));
+      return geometry;
+    }
+
+    // =========================================================
+    // 4. CUSTOM SHADER (REFLEX BLOOM + CRISP 3D DEPTH + REFLECTION)
+    // =========================================================
+    const vertexShader = `
+      attribute vec3 aStartPos;
+      attribute vec3 aColor;
+      attribute float aSize;
+      attribute vec4 aMeta; // x: type, y: layerNorm, z: petalAngle, w: uHeight
+
+      uniform float uTime;
+      uniform float uConverge;
+      uniform float uBloom;
+      uniform float uPixelRatio;
+      uniform float uIsReflection;
+      uniform float uFloorY;
+      uniform float uRoseCenterY;
+
+      varying vec3 vColor;
+      varying float vAlpha;
+
+      float easeOutCubic(float x) {
+        return 1.0 - pow(1.0 - clamp(x, 0.0, 1.0), 3.0);
+      }
+
+      void main() {
+        float partType  = aMeta.x;
+        float layerNorm = aMeta.y;
+        float angle     = aMeta.z;
+        float uHeight   = aMeta.w;
+
+        vec3 target = position;
+
+        // ---- REALISTIC PARAMETRIC ROSE BLOOM WITH OUTWARD RIM REFLEX ----
+        if (partType < 0.5) {
+          // Outer petals unfurl first; inner spiral core stays gracefully tight
+          float delay = (1.0 - layerNorm) * 0.34;
+          float localBloom = easeOutCubic((uBloom - delay) / (1.0 - delay));
+
+          vec3 pivot = vec3(0.0, uRoseCenterY - pow(layerNorm, 1.1) * 0.34, 0.0);
+          vec3 rel = target - pivot;
+
+          vec2 dir = vec2(sin(angle), cos(angle));
+
+          // Inner core opens very subtly (0.14 rad); outer skirt unfurls lush & wide (1.42 rad)
+          float maxTilt = mix(0.14, 1.42, pow(layerNorm, 1.08));
+          float tilt = localBloom * maxTilt;
+
+          float rCoord = rel.x * dir.x + rel.z * dir.y;
+          float tCoord = rel.x * dir.y - rel.z * dir.x;
+          float yCoord = rel.y;
+
+          float cosT = cos(tilt);
+          float sinT = sin(tilt);
+          float newR = rCoord * cosT + yCoord * sinT;
+          float newY = -rCoord * sinT + yCoord * cosT;
+
+          // Authentic outward petal-tip reflex curl (curls back gracefully near the top rim)
+          float rimZone = smoothstep(0.58, 1.0, uHeight);
+          float reflex  = localBloom * pow(rimZone, 1.7) * (0.18 + layerNorm * 0.68);
+          newR += reflex * 0.72;
+          newY -= reflex * (0.48 + layerNorm * 0.35);
+
+          // Gentle breathing motion once bloomed
+          float breath = sin(uTime * 1.05 + angle * 2.0 + layerNorm * 3.5) * 0.02 * localBloom;
+          newR += breath;
+
+          target.x = pivot.x + newR * dir.x + tCoord * dir.y;
+          target.z = pivot.z + newR * dir.y - tCoord * dir.x;
+          target.y = pivot.y + newY;
+        } else {
+          // Subtle living sway on stem & leaves
+          float sway = sin(uTime * 0.85 + target.y * 0.55) * 0.015 * uConverge;
+          target.x += sway;
+        }
+
+        // ---- HORIZONTAL STREAMING CONVERGENCE ----
+        float stagger = clamp((uConverge * 1.25) - (layerNorm * 0.2), 0.0, 1.0);
+        float c = easeOutCubic(stagger);
+        vec3 pos = mix(aStartPos, target, c);
+
+        float inFlight = 1.0 - c;
+        pos.z += sin(uTime * 2.0 + aStartPos.x * 0.38) * inFlight * 0.75;
+
+        float alpha = mix(0.35, 1.0, c);
+        vec3 col = aColor;
+
+        // ---- MIRROR REFLECTION PASS ----
+        if (uIsReflection > 0.5) {
+          pos.y = 2.0 * uFloorY - pos.y;
+          float distBelow = uFloorY - pos.y;
+          float fade = smoothstep(7.6, 0.1, distBelow);
+          alpha *= fade * 0.30 * smoothstep(0.55, 1.0, uConverge);
+          col *= vec3(0.65, 0.16, 0.26);
+        }
+
+        vColor = col;
+        vAlpha = alpha;
+
+        vec4 mvPosition = modelViewMatrix * vec4(pos, 1.0);
+        gl_Position = projectionMatrix * mvPosition;
+        gl_PointSize = aSize * uPixelRatio * (17.0 / max(-mvPosition.z, 1.0));
+      }
+    `;
+
+    const fragmentShader = `
+      varying vec3 vColor;
+      varying float vAlpha;
+
+      void main() {
+        vec2 uv = gl_PointCoord - vec2(0.5);
+        float d = length(uv);
+        // Crisp circular particle cutout for true 3D Z-buffer sharpness
+        if (d > 0.46) discard;
+
+        float soft = smoothstep(0.46, 0.20, d);
+        gl_FragColor = vec4(vColor, soft * vAlpha);
+      }
+    `;
+
+    const roseGeo = buildRoseParticles();
+
+    const sharedUniforms = {
+      uTime:        { value: 0 },
+      uConverge:    { value: 0 },
+      uBloom:       { value: 0 },
+      uPixelRatio:  { value: Math.min(window.devicePixelRatio, 2) },
+      uFloorY:      { value: FLOOR_Y },
+      uRoseCenterY: { value: ROSE_CENTER_Y }
+    };
+
+    // Main rose uses depthWrite: true so front petals cleanly occlude back petals
+    const roseMat = new THREE.ShaderMaterial({
+      vertexShader,
+      fragmentShader,
+      uniforms: {
+        ...sharedUniforms,
+        uIsReflection: { value: 0.0 }
+      },
+      transparent: true,
+      depthTest: true,
+      depthWrite: true,
+      blending: THREE.NormalBlending
+    });
+
+    const reflectionMat = new THREE.ShaderMaterial({
+      vertexShader,
+      fragmentShader,
+      uniforms: {
+        ...sharedUniforms,
+        uIsReflection: { value: 1.0 }
+      },
+      transparent: true,
+      depthTest: true,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending
+    });
+
+    const rosePoints = new THREE.Points(roseGeo, roseMat);
+    const reflectionPoints = new THREE.Points(roseGeo, reflectionMat);
+    scene.add(rosePoints);
+    scene.add(reflectionPoints);
+
+    // =========================================================
+    // 5. WEIGHTED FLOATING WORD SPRITES (EMBOLISM SPARK FONT)
+    // =========================================================
+    const wordGroup = new THREE.Group();
+    scene.add(wordGroup);
+    let wordSprites = [];
+
+    function createWordTexture(text, isHighPriority) {
+      const canvas = document.createElement('canvas');
+      canvas.width = 640;
+      canvas.height = 160;
+      const ctx = canvas.getContext('2d');
+
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      // Uses Embolism Spark first, falling back smoothly if not installed
+      const fontSize = isHighPriority ? 52 : 40;
+      ctx.font = `${fontSize}px "Embolism Spark", "Cormorant Garamond", Georgia, serif`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+
+      if (isHighPriority) {
+        ctx.shadowColor = 'rgba(255, 130, 175, 0.95)';
+        ctx.shadowBlur = 18;
+        ctx.fillStyle = '#fff0f5';
+      } else {
+        ctx.shadowColor = 'rgba(215, 95, 135, 0.55)';
+        ctx.shadowBlur = 10;
+        ctx.fillStyle = '#d9a0b4';
+      }
+
+      ctx.fillText(text, canvas.width / 2, canvas.height / 2);
+
+      const tex = new THREE.CanvasTexture(canvas);
+      tex.needsUpdate = true;
+      return tex;
+    }
+
+    function buildWordSprites() {
+      for (const item of wordSprites) {
+        wordGroup.remove(item.sprite);
+        item.sprite.material.map.dispose();
+        item.sprite.material.dispose();
+      }
+      wordSprites = [];
+
+      const highTextures = HIGH_WORDS.map(w => createWordTexture(w, true));
+      const lowTextures  = LOW_WORDS.map(w => createWordTexture(w, false));
+
+      const totalHigh = 136; // ~81% most visible
+      const totalLow  = 32;  // ~19% least visible
+
+      function spawnSprite(tex, isHigh, idx) {
+        const mat = new THREE.SpriteMaterial({
+          map: tex,
+          transparent: true,
+          opacity: 0,
+          depthWrite: false,
+          blending: THREE.AdditiveBlending
+        });
+
+        const sprite = new THREE.Sprite(mat);
+
+        // Priority words are larger and closer; least-visible words are smaller & further out
+        const scale = isHigh
+          ? (0.85 + Math.random() * 0.50)
+          : (0.50 + Math.random() * 0.28);
+        sprite.scale.set(scale * 2.7, scale * 0.675, 1);
+
+        // More high-priority words stay orbiting visibly around the bloom
+        const isOrbiter = isHigh ? (idx % 2 === 0) : (idx % 3 === 0);
+        const side = Math.random() < 0.5 ? -1 : 1;
+
+        const startPos = new THREE.Vector3(
+          side * (8.5 + Math.random() * 11.5),
+          ROSE_CENTER_Y + (Math.random() - 0.5) * 6.2,
+          (Math.random() - 0.5) * 8.5
+        );
+
+        const orbitRadius = isHigh
+          ? (isOrbiter ? (2.5 + Math.random() * 2.5) : (0.5 + Math.random() * 1.4))
+          : (isOrbiter ? (4.4 + Math.random() * 2.6) : (1.2 + Math.random() * 1.8));
+
+        const orbitAngle = Math.random() * Math.PI * 2;
+        const orbitY = ROSE_CENTER_Y + (Math.random() - 0.5) * (isHigh ? 3.2 : 4.4);
+
+        wordGroup.add(sprite);
+        wordSprites.push({
+          sprite,
+          isHigh,
+          isOrbiter,
+          startPos,
+          orbitRadius,
+          orbitAngle,
+          orbitSpeed: (0.07 + Math.random() * 0.13) * (Math.random() < 0.5 ? 1 : -1),
+          orbitY,
+          phase: Math.random() * Math.PI * 2
+        });
+      }
+
+      if (highTextures.length > 0) {
+        for (let i = 0; i < totalHigh; i++) {
+          spawnSprite(highTextures[i % highTextures.length], true, i);
+        }
+      }
+      if (lowTextures.length > 0) {
+        for (let i = 0; i < totalLow; i++) {
+          spawnSprite(lowTextures[i % lowTextures.length], false, i);
+        }
+      }
+    }
+
+    // Ensure Embolism Spark is loaded before painting canvas textures
+    Promise.allSettled([
+      document.fonts.load('52px "Embolism Spark"'),
+      document.fonts.ready
+    ]).then(() => {
+      buildWordSprites();
+    });
+
+    // =========================================================
+    // 6. ANIMATION TIMELINE & CINEMATIC CAMERA
+    // =========================================================
+    let startTime = performance.now();
+    const bloomSlider = document.getElementById('bloomSlider');
+
+    function resetAnimation() {
+      startTime = performance.now();
+      manualBloom = false;
+      autoCam = true;
+      document.getElementById('autoCamBtn').classList.add('active');
+    }
+
+    function animate(now) {
+      requestAnimationFrame(animate);
+
+      const elapsed = (now - startTime) * 0.001;
+      sharedUniforms.uTime.value = elapsed;
+
+      // Phase 1: Convergence (0s -> 6.2s)
+      const converge = Math.min(elapsed / 6.2, 1.0);
+      sharedUniforms.uConverge.value = converge;
+
+      // Phase 2: Bloom (5.8s -> 15.8s)
+      if (!manualBloom) {
+        const autoBloom = Math.max(0, Math.min((elapsed - 5.8) / 10.0, 1.0));
+        sharedUniforms.uBloom.value = autoBloom;
+        bloomSlider.value = Math.round(autoBloom * 100);
+      }
+
+      // Update floating word sprites
+      const cEase = 1 - Math.pow(1 - converge, 3);
+      for (const w of wordSprites) {
+        const a = w.orbitAngle + elapsed * w.orbitSpeed;
+        const targetX = Math.cos(a) * w.orbitRadius;
+        const targetZ = Math.sin(a) * w.orbitRadius;
+        const targetY = w.orbitY + Math.sin(elapsed * 0.7 + w.phase) * 0.24;
+
+        w.sprite.position.set(
+          THREE.MathUtils.lerp(w.startPos.x, targetX, cEase),
+          THREE.MathUtils.lerp(w.startPos.y, targetY, cEase),
+          THREE.MathUtils.lerp(w.startPos.z, targetZ, cEase)
+        );
+
+        if (w.isOrbiter) {
+          const fadeIn = Math.min(elapsed / 2.2, 1.0);
+          const baseOp = w.isHigh ? 0.62 : 0.24;
+          const pulse  = w.isHigh ? 0.24 : 0.12;
+          w.sprite.material.opacity = fadeIn * (baseOp + pulse * Math.sin(elapsed * 1.1 + w.phase));
+        } else {
+          const streamVis = Math.sin(Math.min(converge, 1.0) * Math.PI);
+          w.sprite.material.opacity = streamVis * (w.isHigh ? 0.90 : 0.40);
+        }
+      }
+
+      // Phase 3: Cinematic Camera Choreography
+      if (autoCam) {
+        if (elapsed < 6.2) {
+          const t = elapsed / 6.2;
+          camera.position.set(
+            Math.sin(t * 0.4) * 1.1,
+            2.1 + t * 0.85,
+            12.4 - t * 2.5
+          );
+          controls.target.set(0, 1.75, 0);
+        } else if (elapsed < 16.5) {
+          // Graceful 3/4 top-down arc showcasing the crisp spiral unfurl
+          const t = (elapsed - 6.2) / 10.3;
+          const ease = t * t * (3 - 2 * t);
+          const angle = 0.4 + ease * 1.2;
+          const dist = THREE.MathUtils.lerp(9.9, 7.2, ease);
+          camera.position.set(
+            Math.sin(angle) * dist,
+            THREE.MathUtils.lerp(2.95, 6.4, ease),
+            Math.cos(angle) * dist
+          );
+          controls.target.set(0, THREE.MathUtils.lerp(1.75, 2.32, ease), 0);
+        } else if (elapsed < 23.0) {
+          // Pull back to frame full rose, stem, leaves & reflection
+          const t = (elapsed - 16.5) / 6.5;
+          const ease = t * t * (3 - 2 * t);
+          const angle = 1.6 + ease * 0.65;
+          const dist = THREE.MathUtils.lerp(7.2, 15.6, ease);
+          camera.position.set(
+            Math.sin(angle) * dist,
+            THREE.MathUtils.lerp(6.4, 1.75, ease),
+            Math.cos(angle) * dist
+          );
+          controls.target.set(0, THREE.MathUtils.lerp(2.32, -0.5, ease), 0);
+        } else {
+          const t = elapsed - 23.0;
+          const angle = 2.25 + t * 0.13;
+          camera.position.set(
+            Math.sin(angle) * 15.6,
+            1.75 + Math.sin(t * 0.25) * 0.45,
+            Math.cos(angle) * 15.6
+          );
+          controls.target.set(0, -0.5, 0);
+        }
+      }
+
+      controls.update();
+      renderer.render(scene, camera);
+    }
+
+    requestAnimationFrame(animate);
+
+    // =========================================================
+    // 7. UI CONTROLS & RESIZE
+    // =========================================================
+    document.getElementById('replayBtn').addEventListener('click', resetAnimation);
+
+    bloomSlider.addEventListener('input', (e) => {
+      manualBloom = true;
+      sharedUniforms.uConverge.value = 1.0;
+      sharedUniforms.uBloom.value = Number(e.target.value) / 100;
+    });
+
+    const autoCamBtn = document.getElementById('autoCamBtn');
+    autoCamBtn.addEventListener('click', () => {
+      autoCam = !autoCam;
+      autoCamBtn.classList.toggle('active', autoCam);
+    });
+
+    const modal = document.getElementById('wordsModal');
+    const highWordsInput = document.getElementById('highWordsInput');
+    const lowWordsInput  = document.getElementById('lowWordsInput');
+
+    document.getElementById('wordsBtn').addEventListener('click', () => {
+      highWordsInput.value = HIGH_WORDS.join(', ');
+      lowWordsInput.value  = LOW_WORDS.join(', ');
+      modal.classList.add('open');
+    });
+
+    document.getElementById('cancelWords').addEventListener('click', () => {
+      modal.classList.remove('open');
+    });
+
+    document.getElementById('applyWords').addEventListener('click', () => {
+      const parsedHigh = highWordsInput.value.split(',').map(w => w.trim()).filter(Boolean);
+      const parsedLow  = lowWordsInput.value.split(',').map(w => w.trim()).filter(Boolean);
+      if (parsedHigh.length > 0 || parsedLow.length > 0) {
+        HIGH_WORDS = parsedHigh;
+        LOW_WORDS  = parsedLow;
+        buildWordSprites();
+        resetAnimation();
+      }
+      modal.classList.remove('open');
+    });
+
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      sharedUniforms.uPixelRatio.value = Math.min(window.devicePixelRatio, 2);
+    });
+  </script>
+</body>
+</html>
